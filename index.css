@@ -1,0 +1,453 @@
+@font-face {
+  font-family: "Iceberg:Regular";
+  src: url("https://static.figma.com/font/Iceberg-Regular_1") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Jua:Regular";
+  src: url("https://static.figma.com/font/Jua-Regular_2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+}
+
+:root {
+  color: #f4f2ff;
+  background: #090a12;
+  font-family: "Iceberg:Regular", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --page-bg: #090a12;
+  --panel: #181a2c;
+  --surface: #1f212d;
+  --ink: #f4f2ff;
+  --muted: #969db2;
+  --green: #57f782;
+  --red: #f56969;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--page-bg);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--page-bg);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stock-rush {
+  width: min(100%, 1600px);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-bottom: 12px;
+  background: var(--page-bg);
+}
+
+.site-header {
+  min-height: clamp(64px, 6vw, 88px);
+  padding: 12px clamp(18px, 3.5vw, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: linear-gradient(90deg, #1e1331 0%, #0e2938 100%);
+}
+
+.site-header h1 {
+  margin: 0;
+  font-family: "Jua:Regular", sans-serif;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.site-header nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 26px);
+}
+
+.site-header a {
+  color: #fff;
+  font-size: clamp(14px, 1.5vw, 19px);
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.site-header a:hover,
+.site-header a:focus-visible {
+  color: #57f782;
+}
+
+.trading-window {
+  width: calc(100% - clamp(20px, 4vw, 48px));
+  max-width: 1320px;
+  margin: clamp(16px, 2vw, 26px) auto 0;
+  overflow: hidden;
+  border: 1px solid rgba(125, 131, 199, 0.24);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.window-bar {
+  height: clamp(32px, 3.2vw, 40px);
+  display: flex;
+  align-items: center;
+  padding-inline: clamp(14px, 1.8vw, 22px);
+  background: linear-gradient(90deg, #3d365f 0%, #254454 100%);
+}
+
+.window-controls {
+  display: flex;
+  gap: 7px;
+}
+
+.window-controls img {
+  display: block;
+  width: clamp(10px, 1.1vw, 13px);
+  height: clamp(10px, 1.1vw, 13px);
+}
+
+.trading-body {
+  min-height: clamp(320px, calc(100dvh - 200px), 680px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 22%, 300px);
+}
+
+.chart-panel {
+  min-width: 0;
+  min-height: 0;
+  margin: clamp(10px, 1.2vw, 16px);
+  padding: clamp(14px, 1.5vw, 20px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 5px;
+  background: var(--surface);
+}
+
+.chart-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ticker {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: clamp(12px, 1vw, 14px);
+  letter-spacing: 0.06em;
+}
+
+.live-price {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(20px, 1.8vw, 25px);
+  line-height: 1;
+}
+
+.price-change {
+  padding: 5px 8px;
+  border-radius: 4px;
+  color: #57f782;
+  background: rgba(87, 247, 130, 0.1);
+  font-size: clamp(12px, 1vw, 14px);
+}
+
+.chart-wrap {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  margin-top: clamp(12px, 1.4vw, 17px);
+}
+
+.chart-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px dashed rgba(125, 131, 199, 0.32);
+  border-radius: 5px;
+  color: #858ca2;
+  background:
+    linear-gradient(rgba(125, 131, 199, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 131, 199, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.chart-placeholder span {
+  color: #a2a8ba;
+  font-size: clamp(13px, 1.3vw, 16px);
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.chart-placeholder small {
+  color: #6f768d;
+  font-size: clamp(11px, 1vw, 13px);
+  text-align: center;
+}
+
+.trade-panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 8px solid #000;
+  background: #161c34;
+}
+
+.portfolio {
+  min-height: 64px;
+  padding: 9px clamp(14px, 1.6vw, 22px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: 6px solid #000;
+  background: #0f1323;
+}
+
+.portfolio span {
+  display: block;
+  color: var(--muted);
+  font-size: clamp(11px, 0.95vw, 13px);
+  letter-spacing: 0.06em;
+}
+
+.portfolio strong {
+  color: #fff;
+  font-size: clamp(22px, 2vw, 28px);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.trade-content {
+  min-height: 0;
+  padding: clamp(12px, 1.3vw, 16px) clamp(11px, 1.2vw, 15px);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.trade-content label {
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: clamp(12px, 1vw, 13px);
+  letter-spacing: 0.04em;
+}
+
+.amount-input {
+  min-height: 54px;
+  padding: 0 clamp(12px, 1.5vw, 20px);
+  display: flex;
+  align-items: center;
+  border-radius: 5px;
+  background: #0d0e13;
+  color: #fff;
+  font-size: clamp(22px, 2.1vw, 27px);
+}
+
+.amount-input span {
+  line-height: 1;
+}
+
+.amount-input .input-suffix {
+  color: var(--muted);
+  font-size: clamp(12px, 1.1vw, 14px);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.amount-input input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: inherit;
+  background: transparent;
+  font-size: inherit;
+  -moz-appearance: textfield;
+}
+
+.amount-input input::-webkit-inner-spin-button,
+.amount-input input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.trade-message {
+  margin: 10px 0 0;
+  color: #8d94aa;
+  font-size: clamp(12px, 1.05vw, 14px);
+}
+
+.trade-message.bought {
+  color: var(--red);
+}
+
+.trade-message.sold {
+  color: var(--green);
+}
+
+.trade-actions {
+  margin-top: auto;
+  display: grid;
+  gap: 8px;
+}
+
+.trade-button {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: #0d0e13;
+  font-size: clamp(21px, 2vw, 26px);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 100ms ease;
+}
+
+.trade-button.buy {
+  color: var(--red);
+}
+
+.trade-button.sell {
+  color: var(--green);
+}
+
+.trade-button:hover,
+.trade-button:focus-visible {
+  border-color: currentColor;
+  background: #12141c;
+  outline: none;
+}
+
+.trade-button:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 800px) {
+  .site-header {
+    padding-block: 12px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .site-header h1 {
+    font-size: clamp(24px, 4vw, 29px);
+  }
+
+  .site-header nav {
+    flex-wrap: wrap;
+    gap: 8px clamp(16px, 4vw, 24px);
+  }
+
+  .site-header a {
+    font-size: clamp(14px, 2.5vw, 18px);
+  }
+
+  .trading-body {
+    grid-template-columns: 1fr;
+    min-height: calc(100dvh - 150px);
+  }
+
+  .chart-panel {
+    min-height: clamp(230px, 44vw, 330px);
+    margin: 10px;
+    padding: clamp(12px, 2.5vw, 17px);
+  }
+
+  .trade-panel {
+    min-height: 280px;
+    border-top: 6px solid #000;
+    border-left: 0;
+  }
+
+  .portfolio {
+    min-height: 58px;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .portfolio span {
+    display: block;
+  }
+
+  .trade-content {
+    min-height: 215px;
+  }
+
+  .trade-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .trading-window {
+    width: calc(100% - 20px);
+  }
+
+  .chart-panel {
+    min-height: 220px;
+    margin: 8px;
+  }
+
+  .live-price {
+    font-size: 20px;
+  }
+
+  .price-change {
+    padding: 5px 7px;
+  }
+
+  .amount-input {
+    min-height: 50px;
+  }
+
+  .trade-button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
