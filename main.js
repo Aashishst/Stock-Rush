@@ -4,7 +4,7 @@ const portfolioValue = document.querySelector("#portfolio-value");
 const quantityInput = document.querySelector("#share-quantity");
 const tradeMessage = document.querySelector("#trade-message");
 
-const sharePrice = 184.32;
+const sharePrice = 100.00;
 let cashBalance = 10000;
 let sharesOwned = 0;
 
