@@ -4,7 +4,35 @@ const portfolioValue = document.querySelector("#portfolio-value");
 const quantityInput = document.querySelector("#share-quantity");
 const tradeMessage = document.querySelector("#trade-message");
 
-const sharePrice = 100.00;
+const startingSharePrice = 100.00;
+const priceHistoryKey = "stock-rush-price-history";
+
+function loadPriceHistory() {
+  const savedHistory = localStorage.getItem(priceHistoryKey);
+  if (savedHistory === null) return [startingSharePrice];
+
+  let parsedHistory;
+  try {
+    parsedHistory = JSON.parse(savedHistory);
+  } catch (error) {
+    console.error("Saved stock price history is unreadable; resetting it.", error);
+    return [startingSharePrice];
+  }
+
+  if (
+    !Array.isArray(parsedHistory) ||
+    parsedHistory.length === 0 ||
+    !parsedHistory.every((price) => Number.isFinite(price) && price >= 25)
+  ) {
+    console.error("Saved stock price history is invalid; resetting it.");
+    return [startingSharePrice];
+  }
+
+  return parsedHistory.slice(-50);
+}
+
+const initialPrices = loadPriceHistory();
+let sharePrice = initialPrices[initialPrices.length - 1];
 let cashBalance = 10000;
 let sharesOwned = 0;
 
@@ -41,16 +69,48 @@ document.querySelector(".trade-actions").addEventListener("click", (event) => {
   tradeMessage.className = `trade-message ${isBuying ? "bought" : "sold"}`;
 });
 
+function updatePriceDisplay(price) {
+  document.getElementById("live-price").textContent =
+    "$" + price.toFixed(2);
 
+  const percentageChange =
+    ((price - startingSharePrice) / startingSharePrice) * 100;
+  const changeElement = document.getElementById("price-change");
+  changeElement.textContent =
+    (percentageChange >= 0 ? "+" : "") +
+    percentageChange.toFixed(2) + "%";
+  changeElement.style.color =
+    percentageChange >= 0 ? "#16c784" : "#ea3943";
+}
+
+function updateStockChart(newPrice) {
+  stockChart.data.labels.push("");
+  stockChart.data.datasets[0].data.push(newPrice);
+
+  if (stockChart.data.labels.length > 50) {
+    stockChart.data.labels.shift();
+    stockChart.data.datasets[0].data.shift();
+  }
+
+  stockChart.update();
+  localStorage.setItem(
+    priceHistoryKey,
+    JSON.stringify(stockChart.data.datasets[0].data),
+  );
+  updatePriceDisplay(newPrice);
+}
+
+function simulateStockMovement() {
+  const direction = Math.random() < 0.5 ? -1 : 1;
+  const movement = direction * (1 + Math.random() * 1.5);
+  sharePrice += movement;
+  sharePrice = Math.max(25, sharePrice);
+  updateStockChart(sharePrice);
+}
 
 const ctx = document.getElementById("stockChart");
-const labels = [];
-const prices = [];
-
-for (let i = 0; i < 30; i++) {
-  labels.push("");
-  prices.push(sharePrice);
-}
+const labels = initialPrices.map(() => "");
+const prices = initialPrices.slice();
 
 const stockChart = new Chart(ctx, {
   type: "line",
@@ -88,6 +148,11 @@ const stockChart = new Chart(ctx, {
         position: "right",
         grid: {
           color: "rgba(150, 150,150, 0.12)"
+        },
+        ticks: {
+          maxTicksLimit: 5,
+          precision: 0,
+          callback: (value) => "$" + Number(value).toFixed(0)
         }
       }
     },
@@ -97,3 +162,6 @@ const stockChart = new Chart(ctx, {
     }
   }
 })
+
+updatePriceDisplay(sharePrice);
+setInterval(simulateStockMovement, 2000);
