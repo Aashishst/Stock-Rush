@@ -59,7 +59,9 @@ a {
   width: min(100%, 1600px);
   min-height: 100dvh;
   margin-inline: auto;
-  padding-bottom: 12px;
+  padding-bottom: 5px;
+  display: flex;
+  flex-direction: column;
   background: var(--page-bg);
 }
 
@@ -107,7 +109,10 @@ a {
 .trading-window {
   width: calc(100% - clamp(20px, 4vw, 48px));
   max-width: 1320px;
+  flex: 1;
   margin: clamp(16px, 2vw, 26px) auto 0;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid rgba(125, 131, 199, 0.24);
   border-radius: 12px;
@@ -134,7 +139,8 @@ a {
 }
 
 .trading-body {
-  min-height: clamp(320px, calc(100dvh - 200px), 680px);
+  min-height: 320px;
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(220px, 22%, 300px);
 }
@@ -381,7 +387,7 @@ a {
 
   .trading-body {
     grid-template-columns: 1fr;
-    min-height: calc(100dvh - 150px);
+    min-height: 0;
   }
 
   .chart-panel {

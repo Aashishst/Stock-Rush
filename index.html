@@ -1,13 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stock-Rush</title>
     <link rel="stylesheet" href="index.css">
 </head>
+
 <body>
-    <div id="app"></div>
+    <div id="app">
+        <main class="stock-rush">
+            <header class="site-header">
+                <h1>Stock Rush</h1>
+                <nav aria-label="Primary navigation">
+                    <a href="#awards">Awards</a>
+                    <a href="#leaderboards">Leaderboards</a>
+                </nav>
+            </header>
+
+            <section class="trading-window" aria-label="Stock trading simulator">
+                <div class="window-bar">
+                    <div class="window-controls" aria-hidden="true">
+                        <img src="public/assets/588f8.svg" alt="">
+                        <img src="public/assets/b5b12.svg" alt="">
+                        <img src="public/assets/b6af3.svg" alt="">
+                    </div>
+                </div>
+
+                <div class="trading-body">
+                    <div class="chart-panel">
+                        <div class="chart-heading">
+                            <div>
+                                <p class="ticker">SRX / USD</p>
+                                <p class="live-price" id="live-price">$100</p>
+                            </div>
+                            <span class="price-change" id="price-change">+3.84%</span>
+                        </div>
+                        <div class="chart-wrap">
+                            <div class="chart-placeholder" role="img">
+                                <span>CHART PLACEHOLDER</span>
+                                <small>Market data will appear here</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <aside class="trade-panel" aria-label="Trade controls">
+                        <div class="portfolio">
+                            <span>Portfolio</span>
+                            <strong id="portfolio-value">$10000</strong>
+                        </div>
+                        <div class="trade-content">
+                            <label for="share-quantity">Shares to trade</label>
+                            <div class="amount-input">
+                                <input type="number" id="share-quantity" min="1" step="1" value="1" />
+                                <span class="input-suffix">shares</span>
+                            </div>
+                            <p class="trade-message" id="trade-message">You own 0 shares</p>
+                            <div class="trade-actions">
+                                <button class="trade-button buy" type="button" data-action="buy">BUY</button>
+                                <button class="trade-button sell" type="button" data-action="sell">SELL</button>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+        </main>
+    </div>
     <script type="module" src="main.js"></script>
 </body>
+
 </html>
