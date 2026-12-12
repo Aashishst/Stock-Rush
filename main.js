@@ -40,3 +40,60 @@ document.querySelector(".trade-actions").addEventListener("click", (event) => {
   tradeMessage.textContent = `${isBuying ? "Bought" : "Sold"} ${quantity} ${quantity === 1 ? "share" : "shares"} · ${sharesOwned} owned`;
   tradeMessage.className = `trade-message ${isBuying ? "bought" : "sold"}`;
 });
+
+
+
+const ctx = document.getElementById("stockChart");
+const labels = [];
+const prices = [];
+
+for (let i = 0; i < 30; i++) {
+  labels.push("");
+  prices.push(sharePrice);
+}
+
+const stockChart = new Chart(ctx, {
+  type: "line",
+  data: {
+    labels: labels,
+    datasets: [{
+      label: "SRX / USD",
+      data: prices,
+      borderColor: "#16c784",
+      backgroundColor: "rgba(2, 199, 132, 0.12)",
+      borderWidth: 2,
+      fill: true,
+      tension: 0.3,
+      pointRadius: 0,
+      pointHoverRadius: 5
+
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+
+    plugins: {
+      legend: {
+        display: false
+      }
+    },
+
+    scales: {
+      x: {
+        display: false
+      },
+
+      y: {
+        position: "right",
+        grid: {
+          color: "rgba(150, 150,150, 0.12)"
+        }
+      }
+    },
+
+    animation: {
+      duration: 300
+    }
+  }
+})
