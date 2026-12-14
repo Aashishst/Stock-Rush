@@ -6,6 +6,7 @@ const priceHistoryKey = "stock-rush-price-history";
 const MIN_SHARE_PRICE = 25;
 const CANDLE_DURATION = 5;
 const PRICE_UPDATE_INTERVAL = 1000;
+const CANDLE_WICK_EXTENSION = 1.5;
 
 function loadPriceHistory() {
   const savedHistory = localStorage.getItem(priceHistoryKey)
@@ -30,6 +31,7 @@ const initialPrices = loadPriceHistory();
 let sharePrice = initialPrices[initialPrices.length - 1];
 let cashBalance = 10000;
 let sharesOwned = 0;
+let totalCostBasis = 0;
 
 document.querySelector(".trade-actions").addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
@@ -53,6 +55,14 @@ document.querySelector(".trade-actions").addEventListener("click", (event) => {
     return;
   }
 
+  if (isBuying) {
+    totalCostBasis += orderTotal;
+  } else {
+    const averageCostPerShare = totalCostBasis / sharesOwned;
+    totalCostBasis -= averageCostPerShare * quantity;
+    if (quantity === sharesOwned) totalCostBasis = 0;
+  }
+
   cashBalance += isBuying ? -orderTotal : orderTotal;
   sharesOwned += isBuying ? quantity : -quantity;
 
@@ -63,14 +73,19 @@ document.querySelector(".trade-actions").addEventListener("click", (event) => {
 
   tradeMessage.textContent = `${isBuying ? "Bought" : "Sold"} ${quantity} + ${quantity === 1 ? "share" : "shares"} · ${sharesOwned} owned`;
   tradeMessage.className = `trade-message ${isBuying ? "bought" : "sold"}`;
+  updatePriceDisplay(sharePrice);
 });
 
 function updatePriceDisplay(price) {
   document.getElementById("live-price").textContent = "$" + price.toFixed(2);
-  const percentageChange = ((price - startingSharePrice) / startingSharePrice) * 100;
+  const percentageChange = sharesOwned > 0
+    ? ((price * sharesOwned - totalCostBasis) / totalCostBasis) * 100
+    : 0;
   const changeElement = document.getElementById("price-change");
   changeElement.textContent = percentageChange.toFixed(2) + "%";
-  changeElement.style.color = percentageChange >= 0 ? "#16c784" : "#ea3943";
+  changeElement.style.color = sharesOwned === 0
+    ? "#a1a1aa"
+    : percentageChange >= 0 ? "#16c784" : "#ea3943";
 
 }
 
@@ -129,8 +144,8 @@ let previousClose = startingSharePrice;
 initialPrices.forEach((price, index) => {
   const open = previousClose;
   const close = price;
-  const high = Math.max(open, close) + 0.05
-  const low = Math.max(MIN_SHARE_PRICE, Math.min(open, close) - 0.05)
+  const high = Math.max(open, close) + CANDLE_WICK_EXTENSION;
+  const low = Math.max(MIN_SHARE_PRICE, Math.min(open, close) - CANDLE_WICK_EXTENSION);
 
   const time = currentCandleTime - ((initialPrices.length - index) * CANDLE_DURATION)
   candleHistory.push({ time, open, high, low, close })
@@ -159,13 +174,13 @@ function simulateStockMovement() {
     currentCandle = {
       time: candleTime,
       open: currentCandle.close,
-      high: sharePrice,
-      low: sharePrice,
+      high: sharePrice + CANDLE_WICK_EXTENSION,
+      low: Math.max(MIN_SHARE_PRICE, sharePrice - CANDLE_WICK_EXTENSION),
       close: sharePrice
     }
   } else {
-    currentCandle.high = Math.max(currentCandle.high, sharePrice)
-    currentCandle.low = Math.min(currentCandle.low, sharePrice);
+    currentCandle.high = Math.max(currentCandle.high, sharePrice + CANDLE_WICK_EXTENSION)
+    currentCandle.low = Math.min(currentCandle.low, Math.max(MIN_SHARE_PRICE, sharePrice - CANDLE_WICK_EXTENSION));
     currentCandle.close = sharePrice;
   }
 
