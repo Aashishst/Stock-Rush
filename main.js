@@ -1,31 +1,26 @@
-const assetPathPrefix = "public/assets";
-
 const portfolioValue = document.querySelector("#portfolio-value");
 const quantityInput = document.querySelector("#share-quantity");
 const tradeMessage = document.querySelector("#trade-message");
-
 const startingSharePrice = 100.00;
 const priceHistoryKey = "stock-rush-price-history";
+const MIN_SHARE_PRICE = 25;
+const CANDLE_DURATION = 5;
+const PRICE_UPDATE_INTERVAL = 1000;
 
 function loadPriceHistory() {
-  const savedHistory = localStorage.getItem(priceHistoryKey);
+  const savedHistory = localStorage.getItem(priceHistoryKey)
   if (savedHistory === null) return [startingSharePrice];
-
   let parsedHistory;
+
   try {
     parsedHistory = JSON.parse(savedHistory);
-  } catch (error) {
-    console.error("Saved stock price history is unreadable; resetting it.", error);
-    return [startingSharePrice];
+  } catch {
+    console.error("Saved stock history is unreadable.", error)
   }
 
-  if (
-    !Array.isArray(parsedHistory) ||
-    parsedHistory.length === 0 ||
-    !parsedHistory.every((price) => Number.isFinite(price) && price >= 25)
-  ) {
-    console.error("Saved stock price history is invalid; resetting it.");
-    return [startingSharePrice];
+  if (!Array.isArray(parsedHistory) || parsedHistory.length == 0 || !parsedHistory.every(price => Number.isFinite(price) && price >= MIN_SHARE_PRICE)) {
+    console.error("Saved stock history is invalid");
+    return [startingSharePrice]
   }
 
   return parsedHistory.slice(-50);
@@ -42,7 +37,7 @@ document.querySelector(".trade-actions").addEventListener("click", (event) => {
 
   const quantity = Number(quantityInput.value);
   if (!Number.isInteger(quantity) || quantity <= 0) {
-    tradeMessage.textContent = "Enter a whole number of shares";
+    tradeMessage.textContent = "Enter a whole number of shares"
     return;
   }
 
@@ -53,7 +48,6 @@ document.querySelector(".trade-actions").addEventListener("click", (event) => {
     tradeMessage.textContent = "Not enough funds";
     return;
   }
-
   if (!isBuying && quantity > sharesOwned) {
     tradeMessage.textContent = `You only own ${sharesOwned} shares`;
     return;
@@ -61,107 +55,138 @@ document.querySelector(".trade-actions").addEventListener("click", (event) => {
 
   cashBalance += isBuying ? -orderTotal : orderTotal;
   sharesOwned += isBuying ? quantity : -quantity;
+
   portfolioValue.textContent = `$${cashBalance.toLocaleString("en-US", {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 2
   })}`;
-  tradeMessage.textContent = `${isBuying ? "Bought" : "Sold"} ${quantity} ${quantity === 1 ? "share" : "shares"} · ${sharesOwned} owned`;
+
+  tradeMessage.textContent = `${isBuying ? "Bought" : "Sold"} ${quantity} + ${quantity === 1 ? "share" : "shares"} · ${sharesOwned} owned`;
   tradeMessage.className = `trade-message ${isBuying ? "bought" : "sold"}`;
 });
 
 function updatePriceDisplay(price) {
-  document.getElementById("live-price").textContent =
-    "$" + price.toFixed(2);
-
-  const percentageChange =
-    ((price - startingSharePrice) / startingSharePrice) * 100;
+  document.getElementById("live-price").textContent = "$" + price.toFixed(2);
+  const percentageChange = ((price - startingSharePrice) / startingSharePrice) * 100;
   const changeElement = document.getElementById("price-change");
-  changeElement.textContent =
-    (percentageChange >= 0 ? "+" : "") +
-    percentageChange.toFixed(2) + "%";
-  changeElement.style.color =
-    percentageChange >= 0 ? "#16c784" : "#ea3943";
+  changeElement.textContent = (percentageChange >= 0 ? "=" : "") + percentageChange.toFixed(2) + "%";
+  changeElement.style.color = percentageChange >= 0 ? "#16c784" : "#ea3943";
+
 }
 
-function updateStockChart(newPrice) {
-  stockChart.data.labels.push("");
-  stockChart.data.datasets[0].data.push(newPrice);
+const chartContainer = document.getElementById("stock-chart");
+const chart = LightweightCharts.createChart(chartContainer, {
+  width: chartContainer.clientWidth,
+  height: chartContainer.clientHeight,
 
-  if (stockChart.data.labels.length > 50) {
-    stockChart.data.labels.shift();
-    stockChart.data.datasets[0].data.shift();
-  }
-
-  stockChart.update();
-  localStorage.setItem(
-    priceHistoryKey,
-    JSON.stringify(stockChart.data.datasets[0].data),
-  );
-  updatePriceDisplay(newPrice);
-}
-
-function simulateStockMovement() {
-  const direction = Math.random() < 0.5 ? -1 : 1;
-  const movement = direction * (1 + Math.random() * 1.5);
-  sharePrice += movement;
-  sharePrice = Math.max(25, sharePrice);
-  updateStockChart(sharePrice);
-}
-
-const ctx = document.getElementById("stockChart");
-const labels = initialPrices.map(() => "");
-const prices = initialPrices.slice();
-
-const stockChart = new Chart(ctx, {
-  type: "line",
-  data: {
-    labels: labels,
-    datasets: [{
-      label: "SRX / USD",
-      data: prices,
-      borderColor: "#16c784",
-      backgroundColor: "rgba(2, 199, 132, 0.12)",
-      borderWidth: 2,
-      fill: true,
-      tension: 0.3,
-      pointRadius: 0,
-      pointHoverRadius: 5
-
-    }]
+  layout: {
+    background: {
+      type: "solid",
+      color: "#111318"
+    },
+    textColor: "#a1a1aa"
   },
-  options: {
-    responsive: true,
-    maintainAspectRatio: false,
 
-    plugins: {
-      legend: {
-        display: false
-      }
+  grid: {
+    vertLines: {
+      color: "#252832"
     },
-
-    scales: {
-      x: {
-        display: false
-      },
-
-      y: {
-        position: "right",
-        grid: {
-          color: "rgba(150, 150,150, 0.12)"
-        },
-        ticks: {
-          maxTicksLimit: 5,
-          precision: 0,
-          callback: (value) => "$" + Number(value).toFixed(0)
-        }
-      }
-    },
-
-    animation: {
-      duration: 300
+    horzlines: {
+      color: "#252832"
     }
+  },
+
+  rightPriceScale: {
+    borderColor: "#30343d"
+  },
+
+  timeScale: {
+    borderColor: "#30343d",
+    timeVisible: true,
+    secondsVisible: false
+  },
+
+  crosshair: {
+    mode: LightweightCharts.CrosshairMode.Normal
   }
+});
+
+const candleSeries = chart.addSeries(
+  LightweightCharts.CandlestickSeries,
+  {
+    upColor: "#16c784",
+    downColor: "#ea3943",
+    borderUpColor: "#16c784",
+    downColor: "#ea3943",
+    wickUpColor: "#16c784",
+    wickDownColor: "#ea3943"
+  }
+);
+
+const candleHistory = [];
+const currentTime = Math.floor(Date.now() / 1000);
+const currentCandleTime = Math.floor(currentTime / CANDLE_DURATION) * CANDLE_DURATION
+let previousClose = startingSharePrice;
+initialPrices.forEach((price, index) => {
+  const open = previousClose;
+  const close = price;
+  const high = Math.max(open, close) + 0.05
+  const low = Math.max(MIN_SHARE_PRICE, Math.min(open, close) - 0.05)
+
+  const time = currentCandleTime - ((initialPrices.length - index) * CANDLE_DURATION)
+  candleHistory.push({ time, open, low, close })
+  previousClose = close;
 })
 
+candleSeries.setData(candleHistory);
+let currentCandle = {
+  time: currentCandleTime,
+  open: sharePrice,
+  high: sharePrice,
+  low: sharePrice,
+  close: sharePrice
+}
+candleSeries.update(currentCandle);
+chart.timeScale().fitContent();
+
+function simulateStockMovement() {
+  const movement = (Math.random() - 0.05) * 0.3
+  sharePrice = Math.max(MIN_SHARE_PRICE, sharePrice + movement);
+  const now = Math.floor(Date.now() / 1000);
+  const candleTime = Math.floor(now / CANDLE_DURATION) * CANDLE_DURATION;
+
+
+  if (candleTime > currentCandle.time) {
+    currentCandle = {
+      time: candleTime,
+      open: currentCandle.close,
+      high: sharePrice,
+      low: sharePrice,
+      close: sharePrice
+    }
+  } else {
+    currentCandle.high = Math.max(currentCandle.high, sharePrice)
+    currentCandle.low = Math.min(currentCandle.low, sharePrice);
+    currentCandle.close = sharePrice;
+  }
+
+  candleSeries.update(currentCandle);
+  updatePriceDisplay(sharePrice);
+
+  initialPrices.push(sharePrice);
+  if (initialPrices.length > 50) {
+    initialPrices.shift();
+  }
+
+  localStorage.setItem(priceHistoryKey, JSON.stringify(initialPrices))
+
+}
+
 updatePriceDisplay(sharePrice);
-setInterval(simulateStockMovement, 2000);
+setInterval(simulateStockMovement, PRICE_UPDATE_INTERVAL);
+
+window.addEventListener("resize", () => {
+  chart.applyOptions({
+    width: chartContainer.clientWidth
+  })
+})
