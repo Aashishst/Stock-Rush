@@ -149,7 +149,7 @@ candleSeries.update(currentCandle);
 chart.timeScale().fitContent();
 
 function simulateStockMovement() {
-  const movement = (Math.random() - 0.5) * 0.3
+  const movement = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random())
   sharePrice = Math.max(MIN_SHARE_PRICE, sharePrice + movement);
   const now = Math.floor(Date.now() / 1000);
   const candleTime = Math.floor(now / CANDLE_DURATION) * CANDLE_DURATION;
