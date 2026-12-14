@@ -14,7 +14,7 @@ function loadPriceHistory() {
 
   try {
     parsedHistory = JSON.parse(savedHistory);
-  } catch {
+  } catch (error) {
     console.error("Saved stock history is unreadable.", error)
   }
 
@@ -69,12 +69,12 @@ function updatePriceDisplay(price) {
   document.getElementById("live-price").textContent = "$" + price.toFixed(2);
   const percentageChange = ((price - startingSharePrice) / startingSharePrice) * 100;
   const changeElement = document.getElementById("price-change");
-  changeElement.textContent = (percentageChange >= 0 ? "=" : "") + percentageChange.toFixed(2) + "%";
+  changeElement.textContent = percentageChange.toFixed(2) + "%";
   changeElement.style.color = percentageChange >= 0 ? "#16c784" : "#ea3943";
 
 }
 
-const chartContainer = document.getElementById("stock-chart");
+const chartContainer = document.getElementById("stockChart");
 const chart = LightweightCharts.createChart(chartContainer, {
   width: chartContainer.clientWidth,
   height: chartContainer.clientHeight,
@@ -91,7 +91,7 @@ const chart = LightweightCharts.createChart(chartContainer, {
     vertLines: {
       color: "#252832"
     },
-    horzlines: {
+    horzLines: {
       color: "#252832"
     }
   },
@@ -117,7 +117,6 @@ const candleSeries = chart.addSeries(
     upColor: "#16c784",
     downColor: "#ea3943",
     borderUpColor: "#16c784",
-    downColor: "#ea3943",
     wickUpColor: "#16c784",
     wickDownColor: "#ea3943"
   }
@@ -134,7 +133,7 @@ initialPrices.forEach((price, index) => {
   const low = Math.max(MIN_SHARE_PRICE, Math.min(open, close) - 0.05)
 
   const time = currentCandleTime - ((initialPrices.length - index) * CANDLE_DURATION)
-  candleHistory.push({ time, open, low, close })
+  candleHistory.push({ time, open, high, low, close })
   previousClose = close;
 })
 
@@ -150,7 +149,7 @@ candleSeries.update(currentCandle);
 chart.timeScale().fitContent();
 
 function simulateStockMovement() {
-  const movement = (Math.random() - 0.05) * 0.3
+  const movement = (Math.random() - 0.5) * 0.3
   sharePrice = Math.max(MIN_SHARE_PRICE, sharePrice + movement);
   const now = Math.floor(Date.now() / 1000);
   const candleTime = Math.floor(now / CANDLE_DURATION) * CANDLE_DURATION;
