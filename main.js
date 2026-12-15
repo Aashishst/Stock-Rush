@@ -209,10 +209,11 @@ window.addEventListener("resize", () => {
 resetBtn.addEventListener("click", () => {
   sharePrice = startingSharePrice;
   initialPrices.length = 0
+  initialPrices.push(startingSharePrice);
   localStorage.removeItem(priceHistoryKey);
 
   const resetCandle = {
-    time: Math.floor(Date.now() / 1000),
+    time: Math.floor(Date.now() / 1000 / CANDLE_DURATION) * CANDLE_DURATION,
     open: startingSharePrice,
     high: startingSharePrice,
     low: startingSharePrice,

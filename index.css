@@ -138,6 +138,11 @@ button#reset {
   color: var(--ink);
   padding-top: 4px;
   padding-bottom: 4px;
+  transition: transform 100ms ease;
+}
+
+#reset:hover {
+  transform: translateY(-5px);
 }
 
 .window-controls {
