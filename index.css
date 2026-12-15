@@ -123,13 +123,27 @@ a {
   height: clamp(32px, 3.2vw, 40px);
   display: flex;
   align-items: center;
-  padding-inline: clamp(14px, 1.8vw, 22px);
+  padding-left: clamp(14px, 1.8vw, 22px);
+  padding-right: 0;
   background: linear-gradient(90deg, #3d365f 0%, #254454 100%);
+}
+
+button#reset {
+  height: 100%;
+  margin-left: auto;
+  font-size: 12px;
+  border-top-right-radius: 5px;
+  border-style: hidden;
+  background-color: #0e2938;
+  color: var(--ink);
+  padding-top: 4px;
+  padding-bottom: 4px;
 }
 
 .window-controls {
   display: flex;
   gap: 7px;
+  width: 99%;
 }
 
 .window-controls img {

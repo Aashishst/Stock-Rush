@@ -1,6 +1,7 @@
 const portfolioValue = document.querySelector("#portfolio-value");
 const quantityInput = document.querySelector("#share-quantity");
 const tradeMessage = document.querySelector("#trade-message");
+const resetBtn = document.querySelector("#reset");
 const startingSharePrice = 100.00;
 const priceHistoryKey = "stock-rush-price-history";
 const MIN_SHARE_PRICE = 25;
@@ -204,3 +205,24 @@ window.addEventListener("resize", () => {
     width: chartContainer.clientWidth
   })
 })
+
+resetBtn.addEventListener("click", () => {
+  sharePrice = startingSharePrice;
+  initialPrices.length = 0
+  localStorage.removeItem(priceHistoryKey);
+
+  const resetCandle = {
+    time: Math.floor(Date.now() / 1000),
+    open: startingSharePrice,
+    high: startingSharePrice,
+    low: startingSharePrice,
+    close: startingSharePrice
+  };
+
+  candleSeries.setData([resetCandle]);
+  currentCandle = resetCandle
+  updatePriceDisplay(sharePrice);
+  chart.timeScale().fitContent();
+});
+
+
