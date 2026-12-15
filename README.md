@@ -5,10 +5,13 @@
 
 # Next Steps
 
-[ ] Make the Awards Tab
-[ ] Make the About Tab
-[ ] Fix bugs
-[ ] Make the charts more user friendly
+[] Make the Awards Tab
+
+[] Make the About Tab
+
+[] Fix bugs
+
+[] Make the charts more user friendly
 
 # AI USAGE
 
