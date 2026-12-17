@@ -5,13 +5,17 @@
 
 ### Next Steps
 
-- [ ] Make the Awards Tab
+- [X] Make the Awards Tab
 
 - [ ] Make the About Tab
 
-- [ ] Fix bugs
+- [ ] Fix Chart bugs
 
 - [ ] Make the charts more user friendly
+      
+- [ ] Make The SQL DB
+
+- [ ] Add login/sessionId
 
 ### AI USAGE
 
